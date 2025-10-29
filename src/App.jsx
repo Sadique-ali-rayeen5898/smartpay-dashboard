@@ -1,50 +1,76 @@
-import { useState } from 'react';
-import './index.css';
+import { useState } from "react";
+import "./App.css";
 
 function App() {
-  const [transactions, setTransactions] = useState([
-    { id: 1, name: 'Aisha', amount: 1200, status: 'Success' },
-    { id: 2, name: 'Rahul', amount: 500, status: 'Pending' },
-    { id: 3, name: 'Leena', amount: 750, status: 'Failed' },
-  ]);
+  const [username, setUsername] = useState("");
+  const [amount, setAmount] = useState("");
+  const [code, setCode] = useState("");
+  const [transactions, setTransactions] = useState([]);
+  const [message, setMessage] = useState("");
 
-  const total = transactions
-    .filter(t => t.status === 'Success')
-    .reduce((sum, t) => sum + t.amount, 0);
+  const handlePayment = () => {
+    if (!username || !amount || !code) {
+      setMessage("Please fill all fields!");
+      return;
+    }
+    if (code.length !== 4 || isNaN(code)) {
+      setMessage("Enter a valid 4-digit confirmation code!");
+      return;
+    }
+
+    const newTransaction = {
+      id: Date.now(),
+      username,
+      amount,
+      date: new Date().toLocaleString(),
+    };
+
+    setTransactions([newTransaction, ...transactions]);
+    setUsername("");
+    setAmount("");
+    setCode("");
+    setMessage("Payment successful!");
+  };
 
   return (
-    <div className="dashboard">
-      <header>
-        <h1>SmartPay Dashboard</h1>
-      </header>
+    <div className="app-container">
+      <h1>SmartPay Dashboard</h1>
+      <div className="payment-box">
+        <input
+          type="text"
+          placeholder="Enter username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Enter amount"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="Enter 4-digit code"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          maxLength={4}
+        />
+        <button onClick={handlePayment}>Confirm Payment</button>
+        {message && <p className="message">{message}</p>}
+      </div>
 
-      <section className="summary">
-        <h2>Total Successful: ₹{total}</h2>
-      </section>
-
-      <section className="transactions">
-        <h2>Recent Transactions</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>User</th>
-              <th>Amount</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.map((t) => (
-              <tr key={t.id}>
-                <td>{t.id}</td>
-                <td>{t.name}</td>
-                <td>₹{t.amount}</td>
-                <td className={t.status.toLowerCase()}>{t.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <h2>Transaction History</h2>
+      {transactions.length === 0 ? (
+        <p>No transactions yet.</p>
+      ) : (
+        <ul className="transaction-list">
+          {transactions.map((t) => (
+            <li key={t.id}>
+              <strong>{t.username}</strong> paid ₹{t.amount} on {t.date}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
