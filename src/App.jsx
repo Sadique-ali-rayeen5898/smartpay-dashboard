@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useEffect } from "react";
 import "./App.css";
 
 function App() {
@@ -7,8 +8,13 @@ function App() {
   const [code, setCode] = useState("");
   const [transactions, setTransactions] = useState([]);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+  fetch("http://localhost:5000/transactions")
+    .then(res => res.json())
+    .then(data => setTransactions(data));
+}, []);
 
-  const handlePayment = () => {
+  /*const handlePayment = () => {
     if (!username || !amount || !code) {
       setMessage("Please fill all fields!");
       return;
@@ -30,7 +36,39 @@ function App() {
     setAmount("");
     setCode("");
     setMessage("Payment successful!");
-  };
+  };*/
+  const handlePayment = async () => {
+  if (!username || !amount || !code) {
+    setMessage("Please fill all fields!");
+    return;
+  }
+
+  if (!/^\d{4}$/.test(code)) {
+    setMessage("Invalid code!");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/transactions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, amount }),
+    });
+
+    const data = await res.json();
+
+    setTransactions([data, ...transactions]);
+    setMessage("Payment successful!");
+
+    setUsername("");
+    setAmount("");
+    setCode("");
+  } catch {
+    setMessage("Server error!");
+  }
+};
 
   return (
     <div className="app-container">
